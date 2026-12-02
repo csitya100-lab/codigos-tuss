@@ -252,7 +252,7 @@ const ALIAS={
  'densitometria':'40808130','densitometria ossea':'40808130',
  'us endometriose':'40901858','mapeamento de endometriose':'40901858',
  'us pelvica':'40901181','us pelvico':'40901181','us abdome inferior feminino':'40901181',
- 'colposcopia':'41301102','amh':'40316890','antimulleriano':'40316890','anti mulleriano':'40316890','hormonio antimulleriano':'40316890','hormonio anti mulleriano':'40316890','us tireoide':'40901203','us tireoide e cervical':'40901203'
+ 'colposcopia':'41301102','ecocardio':'40901106','ecocardiograma':'40901106','ecocardiograma transtoracico':'40901106','eco transtoracico':'40901106','ecodopplercardiograma':'40901106','ecocardio fetal':'40901084','ecocardiograma fetal':'40901084','eco fetal':'40901084','ecodopplercardiograma fetal':'40901084','ecocardio transesofagico':'40901092','ecocardiograma transesofagico':'40901092','amh':'40316890','antimulleriano':'40316890','anti mulleriano':'40316890','hormonio antimulleriano':'40316890','hormonio anti mulleriano':'40316890','us tireoide':'40901203','us tireoide e cervical':'40901203'
 };
 const SYN={ultrassom:'us',ultrassonografia:'us',ultrasson:'us',ecografia:'us',eco:'us',usg:'us',ecografia:'us',pelvico:'pelvica'};
 const STOP=new Set(['de','do','da','dos','das','e']);
@@ -262,6 +262,14 @@ let T=[],byId=new Map(),items=[];
 const st=$('#st'),go=$('#go'),rowsEl=$('#rows'),paper=$('#paper'),msg=$('#msg');
 
 function search(q,loose){
+  const nq=norm(q);
+  if(!loose&&/(^| )ecocardio/.test(nq)){
+    const alt=search0(nq.replace(/(^| )ecocardio/g,'$1ecodopplercardio')),orig=search0(q);
+    const seen=new Set(alt.map(r=>r.id));return [...alt,...orig.filter(r=>!seen.has(r.id))].slice(0,12);
+  }
+  return search0(q,loose);
+}
+function search0(q,loose){
   const n=canon(norm(q)); if(!n) return [];
   if(/^\d{8}$/.test(n.replace(/ /g,''))){const r=byId.get(n.replace(/ /g,''));return r?[r]:[];}
   const toks=n.split(' ');
@@ -277,7 +285,7 @@ function search(q,loose){
     if(!/^4[01]/.test(r.id)) s+=90;
     out.push([s,r]);
   }
-  if(!out.length&&!loose&&toks.length>1) return search(q,true);
+  if(!out.length&&!loose&&toks.length>1) return search0(q,true);
   out.sort((a,b)=>a[0]-b[0]);
   return out.slice(0,12).map(x=>x[1]);
 }
