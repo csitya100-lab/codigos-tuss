@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Códigos TUSS de exames</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Schibsted+Grotesk:wght@400;600;700&display=swap">
+<style>
+/*
+VOICE: clínico, calmo, utilitário — uma ferramenta de consultório.
+IDEA: o bloco de pedido de exames: a lista à esquerda vira a folha à direita.
+PICTURE: a própria ferramenta — linhas de exame com código, e a folha pronta para imprimir.
+COLOUR and TYPE: branco, grafite e um vermelho-tijolo de destaque; Schibsted Grotesk, códigos em IBM Plex Mono.
+LAYOUT: entrada e conferência à esquerda, folha do receituário à direita; empilha abaixo de 900px.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--ink:light-dark(#1c1b1a,#eeebe7);--mut:light-dark(#66615b,#a8a29b);--line:light-dark(#e3dfda,#2e2b28);--pan:light-dark(#f4f2ef,#1d1b19);--acc:light-dark(#b8321b,#ef7a5f);--paper:light-dark(#ffffff,#f7f5f1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-modo=light]{color-scheme:light!important}:root[data-modo=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,48px) max(4vw,16px);max-width:1280px;margin:0 auto}
+h1{font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.sub{color:var(--mut);margin:0 0 22px;max-width:64ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.6vw,36px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+label.h{display:block;font-weight:600;margin-bottom:6px}
+textarea{width:100%;min-height:132px;font:16px/1.5 inherit;font-family:inherit;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+textarea:focus,select:focus,input:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.acw{position:relative}
+.ac{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 30px -12px rgba(0,0,0,.35);max-height:320px;overflow:auto}
+.ac li{display:flex;gap:10px;align-items:baseline;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1.35}
+.ac li[aria-selected=true]{background:var(--pan);box-shadow:inset 3px 0 0 var(--acc)}
+.ac .c{font:500 13px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--acc);white-space:nowrap}
+.ac mark{background:none;color:inherit;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px;align-items:center}
+button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.hint{font-size:14px;color:var(--mut)}
+#mic{display:inline-flex;align-items:center;gap:8px}#mic[hidden]{display:none}.ico{width:18px;height:18px;flex:none}
+#mic[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#mic[aria-pressed=true]::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:8px;vertical-align:middle}
+@media(prefers-reduced-motion:no-preference){#mic[aria-pressed=true]::after{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}}
+.live{font-size:14px;color:var(--mut);font-style:italic;min-height:21px;margin-top:4px}
+.rows{margin-top:18px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .q{font-size:14px;color:var(--mut)}
+.row .q b{color:var(--ink);font-weight:600}
+.row select{grid-column:1/-1;width:100%;font:16px/1.3 inherit;font-family:inherit;min-height:44px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--pan);color:var(--ink)}
+.row .x{min-height:36px;padding:0 12px;font-size:14px;font-weight:400;color:var(--mut)}
+.row.miss select{border-color:var(--acc)}
+.tag{display:inline-block;font-size:13px;color:var(--acc);margin-left:6px}
+.alt{grid-column:1/-1;display:flex;gap:8px}
+.alt input{flex:1;font:16px inherit;font-family:inherit;min-height:44px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sheet{background:var(--pan);border-radius:14px;padding:clamp(14px,2vw,22px);position:sticky;top:16px}
+@media(max-width:900px){.sheet{position:static}}
+.paper{--k:2.4px;background:#fff;color:#1c1b1a;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.06),0 12px 30px -14px rgba(0,0,0,.4);display:flex;flex-direction:column;font-family:Helvetica,Arial,sans-serif;overflow:hidden}
+.paper .lh{display:flex;gap:calc(var(--k)*4);align-items:center;padding-bottom:calc(var(--k)*3);border-bottom:calc(var(--k)*.3) solid #1c1b1a;margin-bottom:calc(var(--k)*6)}
+.paper .lh.center{flex-direction:column;text-align:center;gap:calc(var(--k)*2)}
+.paper .lh img{display:block;object-fit:contain}
+.paper .lh .t1{font-weight:700;font-size:calc(var(--k)*4.4);line-height:1.2}
+.paper .lh .t2{font-size:calc(var(--k)*3.2);line-height:1.35;color:#3c3834}
+.paper .who{font-size:calc(var(--k)*3.7);margin-bottom:calc(var(--k)*5);display:flex;flex-wrap:wrap;gap:calc(var(--k)*1.5) calc(var(--k)*8)}
+.paper .who b{font-weight:700}
+.paper .who .ln{display:inline-block;min-width:calc(var(--k)*55);border-bottom:calc(var(--k)*.25) solid #888}
+.paper h2{font-size:calc(var(--k)*4.6);margin:0 0 calc(var(--k)*3);font-weight:700}
+.paper ol,.paper ul{margin:0;padding-left:calc(var(--k)*5)}
+.paper ul{list-style:none;padding-left:0}
+.paper li{font-size:calc(var(--k)*3.7);line-height:1.38;padding:calc(var(--k)*.9) 0}
+.paper .code{font:700 calc(var(--k)*3.5)/1 "IBM Plex Mono",Courier,monospace;color:#1c1b1a;margin-right:calc(var(--k)*2);white-space:nowrap}
+.paper .grow{flex:1}
+.paper .sig{align-self:center;width:calc(var(--k)*62);border-top:calc(var(--k)*.3) solid #1c1b1a;text-align:center;font-size:calc(var(--k)*3);color:#555;padding-top:calc(var(--k)*1.2);margin:calc(var(--k)*6) 0 calc(var(--k)*6)}
+.paper .lf{border-top:calc(var(--k)*.25) solid #bbb;padding-top:calc(var(--k)*2);text-align:center;font-size:calc(var(--k)*2.9);color:#555;white-space:pre-line;line-height:1.35}
+.paper .empty{color:#8a847d;font-size:calc(var(--k)*3.6);text-align:center;margin:auto 0}
+.paper .zone{background:repeating-linear-gradient(135deg,#f3f0ec 0 6px,#fff 6px 12px);color:#9a948d;font-size:12px;display:grid;place-items:center;flex:none}
+.pnote{font-size:13px;color:var(--mut);margin:8px 2px 0;min-height:18px}
+.lay{margin:6px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.lay summary{cursor:pointer;font-weight:600;padding:12px 14px;min-height:44px}
+.lay>div,.lay>.seg{padding:0 14px 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:40px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.frow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0;font-size:14px}
+.flab{font-weight:600}
+.fcol{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;margin-top:10px}
+.fcol textarea,.fcol input,.frow input[type=number],#logoPos{font:16px/1.4 inherit;font-family:inherit;font-weight:400;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.fcol textarea{min-height:0;resize:vertical}
+.frow input[type=number]{width:76px;margin:0 4px}
+.frow.chk label{display:flex;align-items:center;gap:6px;min-height:36px}
+.frow.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:600;background:var(--bg)}
+.file:focus-within span{outline:2px solid var(--acc);outline-offset:2px}
+.pat{margin-top:4px}.pat .grow{flex:1 1 180px}.pat .fcol{margin-top:0}
+.code{font:500 14px/1 "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;color:#b8321b;margin-right:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 10px;font-size:14px;align-items:center}
+.opts select{font:15px inherit;font-family:inherit;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+.opts label{display:flex;gap:6px;align-items:center;min-height:40px}
+.opts input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.msg{font-size:14px;min-height:20px;color:var(--acc);margin-top:6px}
+.band{position:relative}
+h1{padding-right:96px}
+.theme{position:absolute;top:clamp(14px,2.4vw,28px);right:max(4vw,16px);display:flex;gap:6px;padding:4px;border-radius:12px;background:var(--pan);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
+.theme button{min-height:34px;width:38px;padding:0;display:grid;place-items:center;border-radius:9px;border:1px solid light-dark(#d6d1cb,#3a3632);color:var(--mut);
+ background:linear-gradient(180deg,light-dark(#ffffff,#34302c),light-dark(#e9e5e0,#221f1c));
+ box-shadow:0 3px 0 light-dark(#cdc7c0,#0d0c0b),0 5px 8px -3px rgba(0,0,0,.35),inset 0 1px 0 light-dark(#fff,#48433e);transform:translateY(-2px);transition:transform .08s,box-shadow .08s}
+.theme button:hover{color:var(--ink)}
+.theme button:active,.theme button[aria-pressed=true]{transform:translateY(1px);color:var(--acc);
+ background:linear-gradient(180deg,light-dark(#ebe7e2,#1d1a18),light-dark(#f6f3ef,#2a2623));
+ box-shadow:0 0 0 light-dark(#cdc7c0,#0d0c0b),inset 0 2px 4px rgba(0,0,0,.25)}
+.theme svg{width:18px;height:18px}
+footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="theme" role="group" aria-label="Tema">
+    <button id="thL" aria-label="Tema claro" aria-pressed="false" title="Claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+    <button id="thD" aria-label="Tema escuro" aria-pressed="false" title="Escuro"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg></button>
+  </div>
+  <h1>Códigos TUSS para o pedido de exames</h1>
+  <p class="sub">Escreva os exames como costuma pedir, um por linha ou separados por vírgula. O app encontra o código na tabela oficial da ANS e monta a lista para o receituário.</p>
+
+  <div class="grid">
+    <section>
+      <label class="h" for="in">Exames</label>
+      <div class="acw">
+        <textarea id="in" placeholder="hemograma&#10;glicose&#10;TSH" autocomplete="off" aria-autocomplete="list" aria-controls="ac"></textarea>
+        <ul class="ac" id="ac" role="listbox" hidden></ul>
+      </div>
+      <div class="bar">
+        <button class="pri" id="go" disabled>Carregando tabela…</button>
+        <button id="mic" hidden aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Ditar</span></button>
+        <button id="clr">Limpar</button>
+        <span class="hint" id="st"></span>
+      </div>
+      <div class="live" id="live" aria-live="polite"></div>
+      <p class="hint" id="micTip" hidden>Este navegador não tem ditado. Use o ditado do próprio aparelho com o cursor na caixa: Windows+H no Windows, Fn duas vezes no Mac, ou o microfone do teclado no celular.</p>
+      <div class="rows" id="rows"></div>
+    </section>
+
+    <aside class="sheet" aria-label="Folha de impressão">
+      <div class="paper" id="paper"></div>
+      <p class="pnote" id="pnote"></p>
+      <div class="opts">
+        <label>Nome do exame
+          <select id="nm"><option value="tuss">como na TUSS</option><option value="mine">como eu escrevi</option></select>
+        </label>
+        <label><input type="checkbox" id="num" checked> numerar</label>
+        <label>Papel
+          <select id="pg"><option value="a5">A5</option><option value="a4">A4</option></select>
+        </label>
+      </div>
+
+      <details class="lay" id="lay">
+        <summary>Layout da folha</summary>
+        <div class="seg" role="group" aria-label="Tipo de folha">
+          <button type="button" data-mode="branco" aria-pressed="true">Folha em branco</button>
+          <button type="button" data-mode="timbrada" aria-pressed="false">Folha já timbrada</button>
+        </div>
+
+        <div data-show="branco">
+          <div class="frow">
+            <span class="flab">Logotipo</span>
+            <label class="file"><input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span id="logoBtn">Escolher imagem</span></label>
+            <button type="button" id="logoDel" hidden>Remover</button>
+            <select id="logoPos" aria-label="Posição do logotipo"><option value="left">à esquerda</option><option value="center">centralizado</option></select>
+          </div>
+          <label class="fcol">Cabeçalho <span class="hint">primeira linha em destaque</span>
+            <textarea id="head" rows="3" placeholder="Dr(a). Nome Sobrenome&#10;Especialidade · CRM 00000 · RQE 0000"></textarea></label>
+          <label class="fcol">Rodapé
+            <textarea id="foot" rows="2" placeholder="Endereço do consultório&#10;Telefone ou WhatsApp"></textarea></label>
+        </div>
+
+        <div data-show="timbrada" hidden>
+          <p class="hint">Deixe espaço para o que já vem impresso na folha.</p>
+          <div class="frow">
+            <label>Margem de cima <input type="number" id="mTop" min="5" max="120" step="1"> mm</label>
+            <label>Margem de baixo <input type="number" id="mBot" min="5" max="100" step="1"> mm</label>
+          </div>
+        </div>
+
+        <div class="frow chk">
+          <label><input type="checkbox" id="oPac"> linha do paciente</label>
+          <label><input type="checkbox" id="oDat"> data</label>
+          <label><input type="checkbox" id="oAss"> linha de assinatura</label>
+        </div>
+      </details>
+
+      <div class="frow pat" id="patRow">
+        <label class="fcol grow" id="pacWrap">Paciente <input id="pac" autocomplete="off" placeholder="nome do paciente (não fica salvo)"></label>
+        <label class="fcol" id="datWrap">Data <input type="date" id="dat"></label>
+      </div>
+
+      <div class="bar">
+        <button class="pri" id="cp" disabled>Copiar lista</button>
+        <button id="pdf" disabled hidden>Baixar PDF</button>
+      </div>
+      <div class="msg" id="msg" role="status"></div>
+    </aside>
+  </div>
+
+  <footer id="ft">Fonte: TUSS 22, Terminologia de Procedimentos e Eventos em Saúde, baixada da API oficial da ANS (OCLService) em 02/12/2026. Ter código TUSS não significa cobertura pelo plano. <a href="https://www.gov.br/ans/pt-br/assuntos/prestadores/padrao-para-troca-de-informacao-de-saude-suplementar-2013-tiss/codigos-da-tuss">Códigos da TUSS na ANS</a>.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+// Atalhos para nomes de uso diário → código TUSS conferido na tabela
+const ALIAS={
+ 'hemograma':'40304361','hemograma completo':'40304361','hmg':'40304361',
+ 'glicose':'40302040','glicemia':'40302040','glicemia de jejum':'40302040','glicose de jejum':'40302040',
+ 'tsh':'40316521','t4 livre':'40316491','t4l':'40316491','t4':'40316548','t3':'40316556','t3 livre':'40316467',
+ 'colesterol':'40301605','colesterol total':'40301605','hdl':'40301583','ldl':'40301591','vldl':'40302695',
+ 'triglicerideos':'40302547','triglicerides':'40302547','trigliceridios':'40302547',
+ 'ferritina':'40316270','ferro':'40301842','ferro serico':'40301842',
+ 'vitamina d':'40302830','25 oh vitamina d':'40302830','25 hidroxivitamina d':'40302830','vit d':'40302830',
+ 'vitamina b12':'40316572','b12':'40316572','vit b12':'40316572',
+ 'fsh':'40316289','lh':'40316335','estradiol':'40316246','prolactina':'40316416','progesterona':'40316408',
+ 'testosterona':'40316513','testosterona total':'40316513','testosterona livre':'40316505','shbg':'40316300',
+ 'dhea':'40316211','sdhea':'40316459','s dhea':'40316459','dhea s':'40316459','insulina':'40316360',
+ 'beta hcg':'40305767','bhcg':'40305767','beta hcg quantitativo':'40305767','beta hcg qualitativo':'40305759',
+ 'tgo':'40302504','ast':'40302504','tgp':'40302512','alt':'40302512','gama gt':'40301990','ggt':'40301990',
+ 'fosfatase alcalina':'40301885','bilirrubinas':'40301397','amilase':'40301281','lipase':'40302199',
+ 'ureia':'40302580','creatinina':'40301630','acido urico':'40301150',
+ 'sodio':'40302423','potassio':'40302318','calcio':'40301400','calcio ionico':'40301419','magnesio':'40302237',
+ 'eas':'40311210','equ':'40311210','urina tipo 1':'40311210','urina rotina':'40311210','parcial de urina':'40311210','exame de urina':'40311210',
+ 'urocultura':'40310213','urocultura com antibiograma':'40310213',
+ 'parasitologico':'40303110','epf':'40303110','parasitologico de fezes':'40303110',
+ 'hemoglobina glicada':'40302733','hba1c':'40302733','a1c':'40302733',
+ 'vhs':'40304370','pcr':'40308391','proteina c reativa':'40308391',
+ 'tp':'40304590','tap':'40304590','tempo de protrombina':'40304590','ttpa':'40304639','kttp':'40304639',
+ 'fibrinogenio':'40304264','homocisteina':'40302113','fator reumatoide':'40306860',
+ 'anti tpo':'40316157','antitpo':'40316157','tireoglobulina':'40316530','anti tireoglobulina':'40316106',
+ 'ca 125':'40316378','ca125':'40316378','vdrl':'40307760','anti hiv':'40307182','hiv':'40307182',
+ 'hbsag':'40307018','anti hcv':'40307026',
+ 'toxoplasmose igg':'40307824','toxoplasmose igm':'40307832','rubeola igg':'40307697','rubeola igm':'40307700',
+ 'tipagem sanguinea':'40403173','abo rh':'40403173','grupo sanguineo':'40403173',
+ 'citopatologico':'40601137','preventivo':'40601137','papanicolau':'40601137','citologia oncotica':'40601137',
+ 'citologia em meio liquido':'40601323',
+ 'us transvaginal':'40901300','ultrassom transvaginal':'40901300','ecografia transvaginal':'40901300','eco transvaginal':'40901300',
+ 'us mamas':'40901114','ultrassom de mamas':'40901114','ecografia mamaria':'40901114',
+ 'mamografia':'40808041','mamografia digital':'40808041',
+ 'us obstetrica':'40901238','ecografia obstetrica':'40901238','morfologica':'40901262','us morfologica':'40901262',
+ 'us abdome total':'40901122','ecografia abdominal total':'40901122',
+ 'densitometria':'40808130','densitometria ossea':'40808130',
+ 'us endometriose':'40901858','mapeamento de endometriose':'40901858',
+ 'us pelvica':'40901181','us pelvico':'40901181','us abdome inferior feminino':'40901181',
+ 'colposcopia':'41301102','amh':'40316890','antimulleriano':'40316890','anti mulleriano':'40316890','hormonio antimulleriano':'40316890','hormonio anti mulleriano':'40316890','us tireoide':'40901203','us tireoide e cervical':'40901203'
+};
+const SYN={ultrassom:'us',ultrassonografia:'us',ultrasson:'us',ecografia:'us',eco:'us',usg:'us',ecografia:'us',pelvico:'pelvica'};
+const STOP=new Set(['de','do','da','dos','das','e']);
+const canon=n=>n.split(' ').filter(t=>!STOP.has(t)).map(t=>SYN[t]||t).join(' ')||n;
+
+let T=[],byId=new Map(),items=[];
+const st=$('#st'),go=$('#go'),rowsEl=$('#rows'),paper=$('#paper'),msg=$('#msg');
+
+function search(q,loose){
+  const n=canon(norm(q)); if(!n) return [];
+  if(/^\d{8}$/.test(n.replace(/ /g,''))){const r=byId.get(n.replace(/ /g,''));return r?[r]:[];}
+  const toks=n.split(' ');
+  const out=[];
+  for(const r of T){
+    const h=r.n; let ok=true,pos=0;
+    let miss=0;
+    for(const t of toks){const i=h.search(new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));if(i<0){miss++;pos+=80}else pos+=i}
+    if(miss>(loose?Math.floor(toks.length/2):0)) continue;
+    let s=pos*2+r.name.length*.25;
+    if(h.startsWith(n)) s-=60;
+    if(/pesquisa e ou dosagem/.test(h)) s-=12;
+    if(!/^4[01]/.test(r.id)) s+=90;
+    out.push([s,r]);
+  }
+  if(!out.length&&!loose&&toks.length>1) return search(q,true);
+  out.sort((a,b)=>a[0]-b[0]);
+  return out.slice(0,12).map(x=>x[1]);
+}
+
+function resolve(q){
+  const n=norm(q);
+  const a=(ALIAS[n]||ALIAS[canon(n)])&&byId.get(ALIAS[n]);
+  let list=search(q);
+  if(a) list=[a,...list.filter(r=>r!==a)];
+  return {q,list,pick:list[0]?list[0].id:''};
+}
+
+function parse(txt){
+  return txt.split(/\n|,|;|\s\+\s/).map(s=>s.replace(/^[\s\-•*\d.)]+/,'').trim()).filter(Boolean);
+}
+
+function run(){
+  const lines=parse($('#in').value);
+  items=lines.map(resolve);
+  save(); render();
+}
+
+function render(){
+  rowsEl.innerHTML=items.map((it,i)=>{
+    const opts=it.list.map(r=>`<option value="${esc(r.id)}"${r.id===it.pick?' selected':''}>${esc(r.id)} · ${esc(r.name)}${r.end?' (vigente até '+esc(r.end.split('-').reverse().join('/'))+')':''}</option>`).join('');
+    return `<div class="row${it.list.length?'':' miss'}" data-i="${i}">
+      <div class="q">Você escreveu: <b>${esc(it.q)}</b>${it.list.length>1?`<span class="tag">${it.list.length} opções, confira</span>`:''}${it.list.length?'':'<span class="tag">nenhum código encontrado</span>'}</div>
+      <button class="x" data-del="${i}" aria-label="Remover ${esc(it.q)}">Remover</button>
+      ${it.list.length?`<select data-sel="${i}" aria-label="Código para ${esc(it.q)}">${opts}</select>`:''}
+      <div class="alt"><input data-re="${i}" value="${esc(it.q)}" aria-label="Buscar de outro jeito"><button data-rb="${i}">Buscar</button></div>
+    </div>`}).join('');
+  renderPaper();
+}
+
+function chosen(){
+  return items.filter(it=>it.pick).map(it=>({id:it.pick,name:$('#nm').value==='mine'?it.q:byId.get(it.pick).name}));
+}
+function lineTxt(c,i){return ($('#num').checked?(i+1)+'. ':'')+c.id+' - '+c.name}
+
+rowsEl.addEventListener('change',e=>{const i=e.target.dataset.sel;if(i!=null){items[i].pick=e.target.value;save();renderPaper()}});
+rowsEl.addEventListener('click',e=>{
+  const d=e.target.dataset;
+  if(d.del!=null){items.splice(+d.del,1);syncText();save();render()}
+  if(d.rb!=null){const v=rowsEl.querySelector(`[data-re="${d.rb}"]`).value.trim();if(v){items[+d.rb]=resolve(v);syncText();save();render()}}
+});
+rowsEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.re!=null){e.preventDefault();rowsEl.querySelector(`[data-rb="${e.target.dataset.re}"]`).click()}});
+function syncText(){$('#in').value=items.map(i=>i.q).join('\n')}
+
+go.addEventListener('click',run);
+
+// ---------- Autopreenchimento ----------
+const ta=$('#in'),ac=$('#ac');let acList=[],acI=0;
+function curLine(){const v=ta.value,p=ta.selectionStart;const a=v.lastIndexOf('\n',p-1)+1;let b=v.indexOf('\n',p);if(b<0)b=v.length;return{a,b,t:v.slice(a,b)}}
+function suggest(){
+  if(!T.length){ac.hidden=true;return}
+  const q=curLine().t.replace(/^[\s\-•*\d.)]+/,'').trim();
+  if(q.length<2){ac.hidden=true;return}
+  const n=norm(q),seen=new Set(),out=[];
+  for(const [k,id] of Object.entries(ALIAS)) if(k.startsWith(n)&&!seen.has(id)){seen.add(id);out.push(byId.get(id))}
+  for(const r of search(q)) if(!seen.has(r.id)){seen.add(r.id);out.push(r)}
+  acList=out.slice(0,7);acI=0;
+  if(!acList.length){ac.hidden=true;return}
+  const hl=t=>{const e=esc(t);const i=norm(t).indexOf(n);return i>=0&&norm(t).length===t.length?esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+n.length))+'</mark>'+esc(t.slice(i+n.length)):e};
+  ac.innerHTML=acList.map((r,i)=>`<li role="option" id="ac${i}" data-i="${i}" aria-selected="${i===0}"><span class="c">${esc(r.id)}</span><span>${hl(r.name)}</span></li>`).join('');
+  ac.hidden=false;
+}
+function pickAc(i){
+  const r=acList[i];if(!r)return;
+  const {a,b}=curLine();const v=ta.value;
+  const after=v.slice(b);const ins=r.name+(after.startsWith('\n')?'':'\n');
+  ta.value=v.slice(0,a)+ins+after;const pos=a+ins.length;ta.setSelectionRange(pos,pos);
+  ac.hidden=true;run();
+  const it=items.find(x=>x.q===r.name);if(it){it.pick=r.id;save();render()}
+  ta.focus();
+}
+function moveAc(d){acI=(acI+d+acList.length)%acList.length;ac.querySelectorAll('li').forEach((li,i)=>li.setAttribute('aria-selected',i===acI));ac.querySelector(`#ac${acI}`)?.scrollIntoView({block:'nearest'})}
+ta.addEventListener('input',suggest);
+ta.addEventListener('click',suggest);
+ta.addEventListener('keydown',e=>{
+  if(ac.hidden)return;
+  if(e.key==='ArrowDown'){e.preventDefault();moveAc(1)}
+  else if(e.key==='ArrowUp'){e.preventDefault();moveAc(-1)}
+  else if((e.key==='Enter'&&!e.ctrlKey&&!e.metaKey)||e.key==='Tab'){e.preventDefault();pickAc(acI)}
+  else if(e.key==='Escape'){ac.hidden=true}
+});
+ac.addEventListener('mousedown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pickAc(+li.dataset.i)}});
+ta.addEventListener('blur',()=>setTimeout(()=>{ac.hidden=true},150));
+$('#in').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run()}});
+$('#clr').addEventListener('click',()=>{$('#in').value='';items=[];save();render();$('#in').focus()});
+['#nm','#num','#pg'].forEach(s=>$(s).addEventListener('change',()=>{save();renderPaper()}));
+
+$('#cp').addEventListener('click',async()=>{
+  const txt='Solicito:\n'+chosen().map(lineTxt).join('\n');
+  try{await navigator.clipboard.writeText(txt);msg.textContent='Lista copiada. É só colar no receituário.'}
+  catch(_){msg.textContent='Não consegui copiar automaticamente. Selecione a lista na folha e use Ctrl+C.'}
+});
+
+async function setupPdf(){
+  const dl={save:async({filename,data})=>{const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+  if(!window.jspdf) return;
+  const b=$('#pdf'); b.hidden=false;
+  b.addEventListener('click',async()=>{
+    const c=chosen(); if(!c.length) return;
+    const fmt=$('#pg').value,P=PAGE[fmt],W=P.w,H=P.h,m=P.m,blank=LY.mode==='branco';
+    const doc=new jspdf.jsPDF({unit:'mm',format:fmt});
+    const fs=fmt==='a5'?10.5:12, lh=fs*0.3528*1.38;
+    const footLines=blank?LY.foot.trim().split('\n').filter(x=>x.trim()):[];
+    const footTop=blank?(footLines.length?H-8-footLines.length*3.6-2:H-8):H-LY.bot;
+    const sigY=footTop-(LY.ass?12:0);
+    const bodyEnd=sigY-(LY.ass?8:4);
+    function header(){
+      if(!blank) return LY.top;
+      let y=10;const lines=LY.head.split('\n').filter(x=>x.trim());const center=LY.logoPos==='center';
+      let lw=0,lhh=0;
+      if(LY.logo){lhh=W<200?16:20;lw=lhh*(LY.lw/LY.lh||2);if(lw>W*.42){lw=W*.42;lhh=lw/(LY.lw/LY.lh)}}
+      if(center){
+        if(LY.logo){doc.addImage(LY.logo,'PNG',(W-lw)/2,y,lw,lhh);y+=lhh+3}
+        lines.forEach((l,i)=>{doc.setFont('helvetica',i?'normal':'bold');doc.setFontSize(i?(fmt==='a5'?8.5:9.5):(fmt==='a5'?12:13));y+=i?3.8:4.6;doc.text(l,W/2,y,{align:'center'})});
+        y+=3;
+      }else{
+        const x0=m+(LY.logo?lw+4:0);
+        const textH=lines.length?4.6+(lines.length-1)*3.8:0;
+        const blockH=Math.max(lhh,textH);
+        if(LY.logo) doc.addImage(LY.logo,'PNG',m,y+(blockH-lhh)/2,lw,lhh);
+        let ty=y+(blockH-textH)/2;
+        lines.forEach((l,i)=>{doc.setFont('helvetica',i?'normal':'bold');doc.setFontSize(i?(fmt==='a5'?8.5:9.5):(fmt==='a5'?12:13));ty+=i?3.8:4.4;doc.text(doc.splitTextToSize(l,W-m-x0)[0],x0,ty)});
+        y+=blockH+3;
+      }
+      if(LY.logo||lines.length){doc.setDrawColor(28,27,26);doc.setLineWidth(.3);doc.line(m,y,W-m,y);y+=8}
+      return y;
+    }
+    function footer(){
+      if(LY.ass){doc.setDrawColor(28,27,26);doc.setLineWidth(.3);doc.line(W/2-31,sigY,W/2+31,sigY);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(85);doc.text('Assinatura e carimbo',W/2,sigY+4,{align:'center'});doc.setTextColor(0)}
+      if(footLines.length){doc.setDrawColor(187);doc.setLineWidth(.25);doc.line(m,footTop,W-m,footTop);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(85);
+        footLines.forEach((l,i)=>doc.text(l,W/2,footTop+4+i*3.6,{align:'center'}));doc.setTextColor(0)}
+    }
+    let y=header();footer();
+    if(LY.pac||LY.dat){
+      doc.setFontSize(fs);let x=m;
+      if(LY.pac){doc.setFont('helvetica','bold');doc.text('Paciente:',x,y);const pw=doc.getTextWidth('Paciente: ');const pn=$('#pac').value.trim();
+        doc.setFont('helvetica','normal');if(pn)doc.text(pn,x+pw,y);else{doc.setDrawColor(136);doc.setLineWidth(.2);doc.line(x+pw,y+.8,x+pw+55,y+.8)}
+        y+=LY.dat?lh+1.5:0}
+      if(LY.dat){doc.setFont('helvetica','bold');doc.text('Data:',m,y);const dw=doc.getTextWidth('Data: ');const dt=br($('#dat').value);
+        doc.setFont('helvetica','normal');if(dt)doc.text(dt,m+dw,y);else{doc.setDrawColor(136);doc.setLineWidth(.2);doc.line(m+dw,y+.8,m+dw+25,y+.8)}}
+      y+=lh+5;
+    }
+    doc.setFont('helvetica','bold');doc.setFontSize(fs*1.24);doc.text('Solicito:',m,y);y+=lh+3;
+    doc.setFontSize(fs);
+    const nw=String(c.length).length;
+    doc.setFont('courier','bold');const hw=doc.getTextWidth(($('#num').checked?'0'.repeat(nw)+'. ':'')+'00000000  ');
+    c.forEach((x,i)=>{
+      const pre=($('#num').checked?String(i+1).padStart(nw,' ')+'. ':'');
+      const head=pre+x.id;
+      doc.setFont('helvetica','normal');const wrap=doc.splitTextToSize(x.name,W-m*2-hw);
+      if(y+wrap.length*lh>bodyEnd){doc.addPage();y=header();footer();doc.setFontSize(fs)}
+      doc.setFont('courier','bold');doc.text(head,m,y);
+      doc.setFont('helvetica','normal');doc.text(wrap,m+hw,y);
+      y+=wrap.length*lh+1.8;
+    });
+    try{
+      await dl.save({filename:'pedido-exames-tuss.pdf',data:doc.output('blob')});
+      msg.textContent=blank?'PDF pronto para imprimir em folha branca.':'PDF pronto. Imprima na folha timbrada, com a escala em 100% (tamanho real).';
+    }catch(_){msg.textContent='O download foi cancelado.'}
+  });
+}
+
+// ---------- Layout da folha ----------
+const DEF={mode:'branco',logo:null,lw:0,lh:0,logoPos:'left',
+  head:'',
+  foot:'',
+  top:45,bot:25,pac:true,dat:true,ass:true};
+let LY={...DEF};
+const PAGE={a5:{w:148,h:210,m:14},a4:{w:210,h:297,m:20}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const br=iso=>iso?iso.split('-').reverse().join('/'):'';
+const paperK=()=>{const p=PAGE[$('#pg').value];return paper.clientWidth/p.w||2.4};
+
+function layoutUI(){
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===LY.mode));
+  document.querySelectorAll('[data-show]').forEach(d=>d.hidden=d.dataset.show!==LY.mode);
+  $('#head').value=LY.head;$('#foot').value=LY.foot;$('#logoPos').value=LY.logoPos;
+  $('#mTop').value=LY.top;$('#mBot').value=LY.bot;
+  $('#oPac').checked=LY.pac;$('#oDat').checked=LY.dat;$('#oAss').checked=LY.ass;
+  $('#logoBtn').textContent=LY.logo?'Trocar imagem':'Escolher imagem';$('#logoDel').hidden=!LY.logo;
+  $('#pacWrap').hidden=!LY.pac;$('#datWrap').hidden=!LY.dat;$('#patRow').hidden=!LY.pac&&!LY.dat;
+}
+function saveLY(){try{localStorage.setItem('tussLayout',JSON.stringify(LY))}catch(_){msg.textContent='Não consegui guardar o logotipo neste navegador; ele vale só até fechar a página.'}}
+
+function renderPaper(){
+  const c=chosen(),has=c.length>0,P=PAGE[$('#pg').value];
+  $('#cp').disabled=!has;$('#pdf').disabled=!has;
+  const k=paperK();paper.style.setProperty('--k',k+'px');
+  const blank=LY.mode==='branco';
+  paper.style.minHeight=(P.h*k)+'px';
+  paper.style.padding=blank?`${10*k}px ${P.m*k}px ${8*k}px`:`0 ${P.m*k}px`;
+  let h='';
+  if(blank){
+    const lines=LY.head.split('\n').filter(x=>x.trim());
+    const lhH=(P.w<200?16:20);
+    const img=LY.logo?`<img src="${esc(LY.logo)}" alt="" style="height:${lhH*k}px;max-width:${P.w*.42*k}px">`:'';
+    if(img||lines.length) h+=`<div class="lh ${LY.logoPos==='center'?'center':''}">${img}<div>${lines.map((l,i)=>`<div class="${i?'t2':'t1'}">${esc(l)}</div>`).join('')}</div></div>`;
+  }else h+=`<div class="zone" style="height:${LY.top*k}px;margin:0 -${P.m*k}px ${4*k}px">área do timbre · ${LY.top} mm</div>`;
+  if(LY.pac||LY.dat){
+    const pn=$('#pac').value.trim(),dt=br($('#dat').value);
+    h+=`<div class="who">${LY.pac?`<span><b>Paciente:</b> ${pn?esc(pn):'<span class="ln"></span>'}</span>`:''}${LY.dat?`<span><b>Data:</b> ${dt?esc(dt):'<span class="ln" style="min-width:calc(var(--k)*25)"></span>'}</span>`:''}</div>`;
+  }
+  if(has){
+    const T=$('#num').checked?'ol':'ul';
+    h+=`<h2>Solicito:</h2><${T}>${c.map(x=>`<li><span class="code">${esc(x.id)}</span>${esc(x.name)}</li>`).join('')}</${T}>`;
+  }else h+='<p class="empty">A lista de exames aparece aqui.</p>';
+  h+='<div class="grow"></div>';
+  if(LY.ass) h+=`<div class="sig">Assinatura e carimbo</div>`;
+  if(blank&&LY.foot.trim()) h+=`<div class="lf">${esc(LY.foot.trim())}</div>`;
+  else if(!blank) h+=`<div class="zone" style="height:${LY.bot*k}px;margin:0 -${P.m*k}px">rodapé impresso · ${LY.bot} mm</div>`;
+  paper.innerHTML=h;
+  const over=paper.scrollHeight>P.h*k+2;
+  $('#pnote').textContent=(blank?'Folha em branco':'Folha timbrada')+' · '+$('#pg').value.toUpperCase()+(over?' · a lista passa de uma página e o PDF continua na seguinte':'');
+}
+new ResizeObserver(()=>renderPaper()).observe(paper);
+
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{LY.mode=b.dataset.mode;saveLY();layoutUI();renderPaper()}));
+['#head','#foot'].forEach(s=>$(s).addEventListener('input',()=>{LY[s.slice(1)]=$(s).value;saveLY();renderPaper()}));
+$('#logoPos').addEventListener('change',()=>{LY.logoPos=$('#logoPos').value;saveLY();renderPaper()});
+[['#mTop','top'],['#mBot','bot']].forEach(([s,key])=>$(s).addEventListener('input',()=>{const v=Math.max(5,Math.min(120,+$(s).value||0));LY[key]=v;saveLY();renderPaper()}));
+[['#oPac','pac'],['#oDat','dat'],['#oAss','ass']].forEach(([s,key])=>$(s).addEventListener('change',()=>{LY[key]=$(s).checked;saveLY();layoutUI();renderPaper()}));
+['#pac','#dat'].forEach(s=>$(s).addEventListener('input',renderPaper));
+$('#logoDel').addEventListener('click',()=>{LY.logo=null;saveLY();layoutUI();renderPaper()});
+$('#logoIn').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1,700/Math.max(im.naturalWidth,im.naturalHeight));
+    const cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*s)||300;cv.height=Math.round(im.naturalHeight*s)||150;
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    LY.logo=cv.toDataURL('image/png');LY.lw=cv.width;LY.lh=cv.height;URL.revokeObjectURL(url);
+    saveLY();layoutUI();renderPaper();e.target.value='';
+  };
+  im.onerror=()=>{msg.textContent='Não consegui abrir essa imagem. Tente PNG ou JPG.'};
+  im.src=url;
+});
+
+function save(){try{localStorage.setItem('tussApp',JSON.stringify({t:$('#in').value,p:items.map(i=>[i.q,i.pick]),nm:$('#nm').value,num:$('#num').checked,pg:$('#pg').value}))}catch(_){}}
+function restore(){
+  try{const s=JSON.parse(localStorage.getItem('tussApp')||'null');if(!s)return false;
+    $('#in').value=s.t||'';$('#nm').value=s.nm||'tuss';$('#num').checked=s.num!==false;$('#pg').value=s.pg||'a5';
+    items=(s.p||[]).map(([q,p])=>{const r=resolve(q);if(p&&byId.has(p))r.pick=p;return r});
+    return items.length>0}catch(_){return false}
+}
+
+try{const l=JSON.parse(localStorage.getItem('tussLayout')||'null');if(l)LY={...DEF,...l}}catch(_){}
+$('#dat').value=today();layoutUI();renderPaper();
+fetch('tuss22.json').then(r=>r.json()).then(d=>{
+  T=d.map(([id,name,end])=>({id,name,end,n:norm(name)}));
+  T.forEach(r=>byId.set(r.id,r));
+  go.disabled=false;go.textContent='Buscar códigos';
+  st.textContent=T.length.toLocaleString('pt-BR')+' procedimentos na tabela';
+  if(!restore()){ $('#in').value='hemograma\nglicose\nTSH'; run(); } else render();
+}).catch(()=>{go.textContent='Tabela indisponível';st.textContent='Não foi possível carregar a tabela TUSS. Recarregue a página.'});
+
+const MICI='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>',STOPI='<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+async function setupMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const d=SR?(()=>{
+    const h={p:()=>{},f:()=>{},s:()=>{}};let rec=null,err='';
+    return{
+      onPartial:fn=>h.p=fn,onFinal:fn=>h.f=fn,onState:fn=>h.s=fn,
+      start:()=>new Promise((res,rej)=>{
+        rec=new SR();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;err='';
+        rec.onstart=()=>{h.s({state:'listening'});res()};
+        rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)h.f({text:r[0].transcript});else part+=r[0].transcript}h.p({text:part})};
+        rec.onerror=e=>{err=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed')rej({code:'not_granted'})};
+        rec.onend=()=>{h.s({state:'idle',reason:err||'stopped'})};
+        try{rec.start()}catch(x){rej(x)}
+      }),
+      stop:()=>new Promise(res=>{if(!rec)return res();const o=rec.onend;rec.onend=()=>{o&&o();res()};rec.stop()})
+    }})():null;
+  if(!d){$('#micTip').hidden=false;return}
+  const b=$('#mic'),live=$('#live'),ta=$('#in');
+  b.hidden=false;
+  let on=false;
+  const toLines=t=>t.split(/[,.;]|\s+e\s+|\s+mais\s+|\s+v[ií]rgula\s*/i).map(x=>x.trim()).filter(Boolean);
+  d.onPartial(({text})=>{live.textContent=text?'Ouvindo: '+text:'Ouvindo…'});
+  d.onFinal(({text})=>{
+    const add=toLines(text||''); if(!add.length) return;
+    const cur=ta.value.replace(/\s+$/,'');
+    ta.value=(cur?cur+'\n':'')+add.join('\n');
+    live.textContent='Ouvindo…';
+  });
+  d.onState(({state})=>{
+    on=state==='listening';
+    b.setAttribute('aria-pressed',on);
+    b.innerHTML=on?STOPI+'<span>Parar</span>':MICI+'<span>Ditar</span>';
+    if(!on){live.textContent='';if(ta.value.trim()&&T.length)run()}
+  });
+  b.addEventListener('click',()=>{
+    if(on){d.stop().catch(()=>{});return}
+    live.textContent='Ouvindo… fale os exames, por exemplo: hemograma, glicose e TSH';
+    d.start().catch(e=>{
+      live.textContent=(e&&(e.code||e.message||'')).toString().includes('not_granted')
+        ?'Microfone não liberado. Você pode continuar digitando.'
+        :'Não consegui abrir o microfone. Tente de novo.';
+    });
+  });
+}
+
+let modo=null;
+function setTheme(t,keep){
+  const r=document.documentElement;
+  if(t){modo=t;r.dataset.modo=t;r.style.setProperty('color-scheme',t,'important')}
+  const cur=modo||r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  $('#thL').setAttribute('aria-pressed',cur==='light');$('#thD').setAttribute('aria-pressed',cur==='dark');
+  if(keep){try{localStorage.setItem('tussTheme',t)}catch(_){}}
+}
+$('#thL').addEventListener('click',()=>setTheme('light',true));
+$('#thD').addEventListener('click',()=>setTheme('dark',true));
+let savedT=null;try{savedT=localStorage.getItem('tussTheme')}catch(_){}
+setTheme(savedT);
+new MutationObserver(()=>{const r=document.documentElement;
+  if(modo&&(r.dataset.modo!==modo||r.style.getPropertyValue('color-scheme')!==modo))setTheme(modo,false);
+  else setTheme(null,false);
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-modo','style','class','data-theme']});
+
+setupMic();setupPdf();
+}
+</script>
+</body>
+</html>
