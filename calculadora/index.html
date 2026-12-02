@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora obstétrica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínica, calma, precisa — ferramenta de consultório.
+   IDEA: a folha de datas do cartão de pré-natal, com as janelas de exame como faixas numa régua de 42 semanas.
+   PICTURE: resultado grande (IG e DPP) ao lado dos campos; abaixo, régua com cada janela e a linha de "hoje".
+   COLOUR and TYPE: branco, tinta verde-escura, acento verde (crescimento); alerta âmbar. Figtree, números tabulares.
+   LAYOUT: duas colunas (campos | resultado) que empilham abaixo de 760px; régua em largura total. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#15201b,#e7efea);--mut:light-dark(#5b6a63,#98aaa1);--line:light-dark(#e1e8e4,#25302b);--soft:light-dark(#f1f6f3,#151e1a);--acc:light-dark(#1c6a4e,#5cc495);--accbg:light-dark(#d8eee3,#1b3a2d);--warn:light-dark(#8a5000,#f0b45a);--warnbg:light-dark(#fff3dc,#2c2210);--now:light-dark(#c2410c,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-modo][data-modo=light]{color-scheme:light!important}:root[data-modo][data-modo=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:700;text-wrap:balance}
+.sub{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:16px;padding:clamp(18px,2.5vw,28px)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:20px}
+.seg button{flex:1 1 120px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+.f{margin-bottom:18px}
+input{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1 1 90px}
+.hint{font-size:13px;color:var(--mut);margin-top:5px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;flex:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.res{border-top:6px solid var(--acc);background:var(--bg);border-radius:16px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(0,0,0,.35);padding:clamp(20px,3vw,32px);outline:1px solid var(--line)}
+.lab{font-size:14px;color:var(--mut);margin:0}
+.big{font-size:clamp(48px,8vw,76px);font-weight:700;line-height:1;margin:4px 0 6px;letter-spacing:-.02em;white-space:nowrap}
+.big small{font-size:.45em;font-weight:600;color:var(--mut);margin-left:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.kv b{display:block;font-size:24px;line-height:1.2;white-space:nowrap}
+.alert{margin-top:18px;padding:12px 14px;border-radius:10px;background:var(--warnbg);color:var(--warn);font-size:15px}
+.alert.ok{background:var(--accbg);color:var(--acc)}
+.empty{color:var(--mut);font-size:17px;padding:24px 0}
+h2{font-size:24px;margin:0 0 4px;line-height:1.15}
+.ruler{margin-top:18px}
+.r{display:grid;grid-template-columns:minmax(0,15em) 7.5em 6.5em minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.r.head{padding:4px 0 2px}
+@media(max-width:700px){.r{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px}.r>.track,.r>div:last-child{grid-column:1/-1}.r.head>div:nth-child(3){display:none}}
+.r .nm{font-weight:600;line-height:1.3}
+.r .dt{color:var(--mut);white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.chip.now{background:var(--accbg);color:var(--acc)}.chip.past{text-decoration:line-through}
+.track{position:relative;height:12px;background:var(--soft);border-radius:6px}.track.big{height:22px}
+.win{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px;opacity:.85}
+.tri{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.tri+.tri{border-left:1px dashed var(--line)}
+.today{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--now);border-radius:2px}
+.ticks{position:relative;height:18px;font-size:13px;color:var(--mut)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+details{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::after{content:'Abrir';font-size:13px;font-weight:500;color:var(--mut)}details[open]>summary::after{content:'Fechar'}
+summary::-webkit-details-marker{display:none}summary{list-style:none}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px}
+.refs{font-size:13px;color:var(--mut);line-height:1.5}
+.refs ol{padding-left:1.3em;margin:8px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+#xTxt{min-height:260px;font:14px/1.5 ui-monospace,Consolas,monospace}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,2.5vw,28px);margin-top:18px}
+.meas .card h3{font-size:18px;margin:0 0 14px;line-height:1.25}
+.unit{position:relative}.unit input{padding-right:52px}.unit span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;pointer-events:none}
+.flag{font-size:14px;margin-top:6px;color:var(--warn);font-weight:600}.flag.ok{color:var(--acc)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:6px}.top h1{margin:0}
+.tema{display:flex;gap:12px;perspective:300px;padding-bottom:6px}
+.key{--cap:light-dark(#fbfcfb,#2b3430);--cap2:light-dark(#e3e9e5,#1c2420);--edge:light-dark(#b9c4be,#0a0e0c);width:46px;height:44px;padding:0;border:0;border-radius:12px;cursor:pointer;display:grid;place-items:center;background:linear-gradient(180deg,var(--cap),var(--cap2));box-shadow:inset 0 1px 0 light-dark(#fff,#3d4843),inset 0 -2px 0 light-dark(#d3dcd7,#151b18),0 5px 0 var(--edge),0 8px 14px -4px rgba(0,0,0,.35);transform:translateY(0) rotateX(0);transition:transform .12s ease,box-shadow .12s ease}
+.key svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.key:hover{transform:translateY(-1px) rotateX(8deg)}
+.key:active,.key[aria-pressed=true]{transform:translateY(4px);box-shadow:inset 0 2px 4px rgba(0,0,0,.18),0 1px 0 var(--edge),0 2px 4px -2px rgba(0,0,0,.3)}
+.key[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.key{transition:none}.key:hover{transform:none}}
+.ident{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ident[hidden],[hidden]{display:none!important}
+.ident img{max-height:52px;max-width:140px;object-fit:contain;border-radius:8px}
+.ident div{display:flex;flex-direction:column;line-height:1.35}.ident b{font-size:18px}.ident span{font-size:14px;color:var(--mut)}
+.checks{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:16px}.checks label{display:flex;align-items:center;gap:8px;font-weight:500;margin:0;min-height:44px}
+.checks input{width:20px;height:20px;min-height:0;accent-color:var(--acc)}
+input[type=file]{padding:9px}
+.cred{margin-top:clamp(32px,5vw,56px);padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);text-align:center;text-wrap:balance}.cred b{color:var(--ink);font-weight:600}
+.exp{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;margin-top:clamp(20px,3vw,32px)}
+.help{max-width:72ch}.help h3{font-size:18px;margin:14px 0 8px}.help ol,.help ul{padding-left:1.3em;margin:0 0 10px}.help li{margin-bottom:6px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.links a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--acc);font-weight:600;font-size:14px;text-decoration:none}.links a:hover{border-color:var(--acc)}
+textarea{width:100%;min-height:150px;font:14px/1.5 Figtree,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.win,.today{transition:left .35s ease,width .35s ease}}
+</style>
+</head>
+<body>
+<main class="band">
+  <div class="ident" id="ident" hidden><img id="identLogo" alt="" hidden><div><b id="identNome"></b><span id="identReg"></span><span id="identLocal"></span></div></div>
+  <div class="top"><h1>Calculadora obstétrica</h1>
+    <div class="tema" id="tema" role="group" aria-label="Aparência">
+      <button type="button" class="key" data-t="light" aria-pressed="false" aria-label="Tema claro" title="Claro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="gs" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f6b93b"/><stop offset="1" stop-color="#c77a12"/></radialGradient></defs><g stroke="#e09a1f" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g><circle cx="12" cy="12" r="5.6" fill="url(#gs)"/></svg>
+      </button>
+      <button type="button" class="key" data-t="dark" aria-pressed="false" aria-label="Tema escuro" title="Escuro">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="gm" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6dbd8"/><stop offset="1" stop-color="#8f9a95"/></radialGradient></defs><path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z" fill="url(#gm)" stroke="#7d8883" stroke-width=".8"/><circle cx="10" cy="14" r="1.1" fill="#a3ada8"/><circle cx="13.6" cy="17.4" r=".8" fill="#a3ada8"/></svg>
+      </button>
+      <button type="button" class="key" id="help" aria-label="Ajuda" title="Ajuda e instalação">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#gg)"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.1-1.5 2.1v.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#fff"/></svg>
+      </button>
+      <button type="button" class="key" id="gear" aria-label="Personalização" title="Personalização">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd9bd"/><stop offset="1" stop-color="#1c6a4e"/></linearGradient></defs><path fill="url(#gg)" d="M10.3 2h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.8c.1.6.1 1.2 0 1.8l2 1.8-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.8a6 6 0 0 1 0-1.8l-2-1.8 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" transform="translate(0 1)"/></svg>
+      </button>
+    </div></div>
+  <p class="sub">Idade gestacional, data provável do parto e janelas dos exames do pré-natal. Nenhum dado de paciente é salvo: as datas e medidas somem ao fechar a página.</p>
+
+  <div class="grid">
+    <form class="card" id="frm" autocomplete="off">
+      <div class="seg" role="group" aria-label="Base do cálculo">
+        <button type="button" data-m="dum" aria-pressed="true">DUM</button>
+        <button type="button" data-m="usg" aria-pressed="false">Ultrassom</button>
+        <button type="button" data-m="both" aria-pressed="false">DUM + ultrassom</button>
+      </div>
+
+      <div class="f" id="fDum">
+        <label for="dum">Data da última menstruação</label>
+        <input type="date" id="dum">
+      </div>
+
+      <div id="fUsg" hidden>
+        <div class="f">
+          <label for="usgD">Data do ultrassom</label>
+          <input type="date" id="usgD">
+        </div>
+        <div class="f">
+          <label>Datar o ultrassom por</label>
+          <div class="seg" id="usgM" role="group" aria-label="Medida do ultrassom" style="margin-bottom:12px">
+            <button type="button" data-u="crl" aria-pressed="true">CCN</button>
+            <button type="button" data-u="hc" aria-pressed="false">CC</button>
+            <button type="button" data-u="ig" aria-pressed="false">IG informada</button>
+          </div>
+          <div id="uCrl"><div class="unit"><input id="crl" inputmode="decimal" placeholder="comprimento cabeça-nádega" aria-label="CCN em mm"><span>mm</span></div><div class="hint">FMF (Robinson): 30 a 84 mm.</div></div>
+          <div id="uHc" hidden><div class="unit"><input id="hc" inputmode="decimal" placeholder="circunferência cefálica" aria-label="CC em mm"><span>mm</span></div><div class="hint">FMF (Snijders e Nicolaides): 100 a 280 mm. Use quando não houver exame do 1º trimestre.</div></div>
+          <div id="uIg" hidden><div class="row">
+            <div><input type="number" id="usgW" min="4" max="42" inputmode="numeric" placeholder="semanas" aria-label="Semanas"></div>
+            <div><input type="number" id="usgDd" min="0" max="6" inputmode="numeric" placeholder="dias" aria-label="Dias"></div>
+          </div></div>
+          <div class="hint" id="usgOut"></div>
+        </div>
+      </div>
+
+      <div class="f">
+        <label for="ref">Calcular para a data</label>
+        <div class="row">
+          <div style="flex:3 1 160px"><input type="date" id="ref"></div>
+          <button type="button" class="btn" id="hoje">Hoje</button>
+        </div>
+      </div>
+      <button type="button" class="btn" id="limpar">Limpar</button>
+    </form>
+
+    <section class="res" aria-live="polite" id="out">
+      <p class="empty">Preencha a DUM ou os dados de um ultrassom para ver a idade gestacional.</p>
+    </section>
+  </div>
+
+  <div class="card exp" id="exp" hidden>
+    <div class="f" style="margin:0;flex:1 1 260px"><label for="pac">Nome da paciente (opcional)</label><input id="pac" autocomplete="off" placeholder="Entra só no arquivo; não é salvo"></div>
+    <div class="actions" style="margin:0"><button type="button" class="btn pri" id="xCopy">Copiar para o prontuário</button><button type="button" class="btn" id="xDocx">Exportar Word</button><button type="button" class="btn" id="xPdf">Exportar PDF</button></div>
+    <p class="hint" id="xMsg" style="flex-basis:100%;margin:0" aria-live="polite"></p>
+    <details id="xVer" style="flex-basis:100%;margin:0;border:0;padding:0">
+      <summary>Ver e editar o texto antes de copiar</summary>
+      <textarea id="xTxt" spellcheck="false" aria-label="Texto para o prontuário"></textarea>
+      <div class="actions" style="margin-top:10px"><button type="button" class="btn" id="xReset" hidden>Desfazer minhas edições</button></div>
+    </details>
+  </div>
+
+  <section style="margin-top:clamp(28px,4vw,48px)">
+    <h2>Janelas dos exames</h2>
+    <p class="lab" id="rulerSub">Régua de 0 a 42 semanas; a linha laranja marca a data escolhida. Passe o mouse numa linha para ver o nome completo e o ano.</p>
+    <div class="ruler" id="ruler"></div>
+    <div class="legend"><span><i style="background:var(--acc)"></i>Janela do exame</span><span><i style="background:var(--now)"></i>Data escolhida</span></div>
+
+    <h2 style="margin-top:clamp(28px,4vw,48px)">Medidas dos exames</h2>
+    <p class="lab">Os valores entram no resumo copiado. Use vírgula ou ponto nas casas decimais.</p>
+    <div class="meas">
+      <div class="card">
+        <h3>Morfológico do 1º trimestre</h3>
+        <div class="f"><label for="d1">Data do exame</label><input type="date" id="d1"><div class="hint" id="ig1"></div></div>
+        <div class="f"><label for="tn">Translucência nucal</label><div class="unit"><input id="tn" inputmode="decimal" placeholder="ex.: 1,8"><span>mm</span></div><div id="ftn"></div></div>
+        <div class="f" style="margin:0"><label for="ip">IP médio das artérias uterinas</label><input id="ip" inputmode="decimal" placeholder="ex.: 1,45"><div class="hint">Interpretar em percentil ou MoM para a IG.</div></div>
+        <p class="links"><a href="https://archive.fetalmedicine.org/research/assess/nt" target="_blank" rel="noopener">TN por CCN (FMF)</a><a href="https://archive.fetalmedicine.org/research/utpi" target="_blank" rel="noopener">Percentil do IP uterino (FMF)</a><a href="https://fmf.refractionx.com/calculators?id=preeclampsia" target="_blank" rel="noopener">Risco de pré-eclâmpsia (FMF)</a><a href="https://fmf.refractionx.com/calculators?id=trisomies" target="_blank" rel="noopener">Risco de trissomias (FMF)</a></p>
+      </div>
+      <div class="card">
+        <h3>Morfológico do 2º trimestre</h3>
+        <div class="f"><label for="d2">Data do exame</label><input type="date" id="d2"><div class="hint" id="ig2"></div></div>
+        <div class="f" style="margin:0"><label for="colo">Medida do colo (transvaginal)</label><div class="unit"><input id="colo" inputmode="decimal" placeholder="ex.: 34"><span>mm</span></div><div id="fcolo"></div></div>
+        <p class="links"><a href="https://fmf.refractionx.com/calculators?id=pretermCervix" target="_blank" rel="noopener">Risco de parto prematuro pelo colo (FMF)</a></p>
+      </div>
+    </div>
+
+    <details id="ajuda">
+      <summary>Ajuda e instalação</summary>
+      <div class="help">
+        <h3>Como usar</h3>
+        <ol>
+          <li>Escolha a base do cálculo: <b>DUM</b>, <b>Ultrassom</b> (pela CCN, pela CC ou por uma IG já informada) ou <b>DUM + ultrassom</b>. Com ultrassom, vale a datação dele, como na FMF; a DUM fica só como comparação.</li>
+          <li>A IG e a DPP aparecem no quadro ao lado. Em <b>Calcular para a data</b> você troca o dia de referência; <b>Hoje</b> volta para a data atual.</li>
+          <li>Em <b>Janelas dos exames</b>, cada linha mostra as datas e se a janela já passou, está aberta ou quando abre. Passe o mouse para ver o nome completo e o ano.</li>
+          <li>Em <b>Medidas dos exames</b>, registre TN, IP médio das artérias uterinas e colo. Os botões abrem as calculadoras de risco da FMF.</li>
+          <li>Para o prontuário, preencha o nome da paciente (opcional) e use <b>Copiar para o prontuário</b>, <b>Exportar Word</b> ou <b>Exportar PDF</b>. Em <b>Ver e editar o texto</b> você ajusta o texto antes de copiar.</li>
+          <li>Na <b>engrenagem</b>, coloque seu nome, CRM, RQE, clínica e logotipo; eles entram no topo e nos documentos. Em <b>Ajustar as janelas</b>, adapte os intervalos dos exames à sua rotina.</li>
+        </ol>
+        <p class="hint">Nenhum dado de paciente é salvo. Personalização, janelas e tema ficam guardados só neste navegador, neste aparelho.</p>
+        <h3>Instalar como aplicativo</h3>
+        <ul>
+          <li><b>Computador (Chrome):</b> menu ⋮ → Transmitir, salvar e compartilhar → Instalar página como app. Abre em janela própria, com ícone na barra de tarefas.</li>
+          <li><b>Computador (Edge):</b> menu … → Aplicativos → Instalar este site como aplicativo.</li>
+          <li><b>Android (Chrome):</b> menu ⋮ → Adicionar à tela inicial.</li>
+          <li><b>iPhone e iPad (Safari):</b> botão Compartilhar → Adicionar à Tela de Início.</li>
+        </ul>
+        <p class="hint">A calculadora precisa de internet para abrir. Para exportar Word ou PDF, use o navegador; alguns aplicativos de celular não permitem baixar arquivos.</p>
+        <div class="actions"><button type="button" class="btn pri" id="hFechar">Fechar</button></div>
+      </div>
+    </details>
+
+    <details id="perso">
+      <summary>Personalização</summary>
+      <p class="hint">Seus dados aparecem no topo da página e assinam o resumo copiado. Ficam salvos só neste navegador, neste aparelho; nenhum dado de paciente é guardado.</p>
+      <div class="cfg">
+        <div><label for="pNome">Nome</label><input id="pNome" placeholder="Dra. Ana Souza" autocomplete="name"></div>
+        <div><label for="pCrm">CRM e UF</label><input id="pCrm" placeholder="12345/RS"></div>
+        <div><label for="pRqe">RQE</label><input id="pRqe" placeholder="6789"></div>
+        <div><label for="pEsp">Especialidade</label><input id="pEsp" placeholder="Ginecologia e obstetrícia"></div>
+        <div><label for="pLocal">Clínica ou consultório</label><input id="pLocal" placeholder="Clínica Exemplo"></div>
+        <div><label for="pTel">Telefone ou WhatsApp</label><input id="pTel" inputmode="tel" placeholder="(55) 99999-0000"></div>
+        <div><label for="pEnd">Endereço</label><input id="pEnd" placeholder="Rua, número, sala, cidade"></div>
+        <div><label for="pLogo">Logotipo (opcional)</label><input type="file" id="pLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp"><div class="hint" id="pLogoMsg">PNG, JPG, SVG ou WebP, até 300 KB.</div></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="pTopo" checked> Mostrar meus dados no topo</label>
+        <label><input type="checkbox" id="pAssin" checked> Assinar o resumo copiado</label>
+      </div>
+      <div class="actions"><button type="button" class="btn" id="pTirarLogo">Remover logotipo</button><button type="button" class="btn" id="pApagar">Apagar personalização</button><button type="button" class="btn pri" id="pFechar">Fechar</button><span id="pMsg" class="hint"></span></div>
+    </details>
+
+    <details>
+      <summary>Ajustar as janelas à sua rotina</summary>
+      <p class="hint">Use o formato semanas+dias, por exemplo 20+0. Fica salvo neste navegador.</p>
+      <div class="cfg" id="cfg"></div>
+    </details>
+
+    <details>
+      <summary>Critérios e referências</summary>
+      <div class="refs">
+        <p>A datação segue as fórmulas das calculadoras da FMF: CCN pela fórmula de Robinson e Fleming, IG (dias) = 23,53 + 8,052 × √(1,037 × CCN) [1], e CC pela fórmula de Snijders e Nicolaides [9]. Havendo ultrassom, a IG é dada por ele e a DUM serve só de comparação. DPP = início da gestação + 280 dias. Janelas padrão: morfológico do 1º trimestre com TN e Doppler das artérias uterinas entre 11s0d e 13s6d [2,6]; morfológico do 2º trimestre entre 20s0d e 24s6d, com medida do colo uterino por via transvaginal, conforme prática brasileira (a ISUOG recomenda 18 a 22 semanas para o morfológico e 18 a 24 semanas para a medida do colo) [3,7]; TOTG 75 g entre 24s0d e 28s6d [4]; a TN é sinalizada a partir de 3,5 mm, acima do percentil 99 [8], e o colo é sinalizado como curto quando mede 25 mm ou menos [7]; ecocardiograma fetal entre 24s0d e 28s6d, conforme prática habitual (a AHA considera ideal 18 a 22 semanas) [5].</p>
+        <ol>
+          <li>Robinson HP, Fleming JE. A critical evaluation of sonar "crown-rump length" measurements. Br J Obstet Gynaecol. 1975;82(9):702-10.</li>
+          <li>Bilardo CM, Chaoui R, Hyett JA, Kagan KO, Karim JN, Papageorghiou AT, et al. ISUOG Practice Guidelines (updated): performance of 11–14-week ultrasound scan. Ultrasound Obstet Gynecol. 2023;61(1):127-43.</li>
+          <li>Salomon LJ, Alfirevic Z, Berghella V, Bilardo CM, Chalouhi GE, Da Silva Costa F, et al. ISUOG Practice Guidelines (updated): performance of the routine mid-trimester fetal ultrasound scan. Ultrasound Obstet Gynecol. 2022;59(6):840-56.</li>
+          <li>Metzger BE, Gabbe SG, Persson B, Buchanan TA, Catalano PA, Damm P, et al. International Association of Diabetes and Pregnancy Study Groups recommendations on the diagnosis and classification of hyperglycemia in pregnancy. Diabetes Care. 2010;33(3):676-82.</li>
+          <li>Donofrio MT, Moon-Grady AJ, Hornberger LK, Copel JA, Sklansky MS, Abuhamad A, et al. Diagnosis and treatment of fetal cardiac disease: a scientific statement from the American Heart Association. Circulation. 2014;129(21):2183-242.</li>
+          <li>Bhide A, Acharya G, Baschat A, Bilardo CM, Brezinka C, Cafici D, et al. ISUOG Practice Guidelines (updated): use of Doppler velocimetry in obstetrics. Ultrasound Obstet Gynecol. 2021;58(2):331-9.</li>
+          <li>Coutinho CM, Sotiriadis A, Odibo A, Khalil A, D'Antonio F, Feltovich H, et al. ISUOG Practice Guidelines: role of ultrasound in the prediction of spontaneous preterm birth. Ultrasound Obstet Gynecol. 2022;60(3):435-56.</li>
+          <li>Snijders RJ, Noble P, Sebire N, Souka A, Nicolaides KH. UK multicentre project on assessment of risk of trisomy 21 by maternal age and fetal nuchal-translucency thickness at 10-14 weeks of gestation. Lancet. 1998;352(9125):343-6.</li>
+          <li>Snijders RJ, Nicolaides KH. Fetal biometry at 14-40 weeks' gestation. Ultrasound Obstet Gynecol. 1994;4(1):34-48.</li>
+        </ol>
+        <p>Ferramenta de apoio ao cálculo; não substitui o julgamento clínico.</p>
+      </div>
+    </details>
+  </section>
+  <footer class="cred">Desenvolvido por <b>Dr. Cláudio Sityá</b> · Ginecologia, obstetrícia e ultrassonografia · CRM-RS 15924 · RQE 7176 · 2026</footer>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DAY = 864e5, AX = 294;
+const toN = s => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / DAY); };
+const toISO = n => new Date(n * DAY).toISOString().slice(0, 10);
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const p2 = x => String(x).padStart(2, '0');
+const fd = n => { const d = new Date(n * DAY); return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear(); };
+const fds = n => { const d = new Date(n * DAY); return p2(d.getUTCDate()) + '/' + p2(d.getUTCMonth() + 1); };
+const fdw = n => WD[new Date(n * DAY).getUTCDay()] + ', ' + fd(n);
+const igs = g => Math.floor(g / 7) + 's' + (g % 7) + 'd';
+const nw = new Date();
+const today = Math.round(Date.UTC(nw.getFullYear(), nw.getMonth(), nw.getDate()) / DAY);
+
+const DEF = [
+  { id: 'm1', n: 'Morfológico do 1º trimestre com TN e Doppler das artérias uterinas', s: 'Morfológico 1º tri · TN · Doppler', a: 77, b: 97 },
+  { id: 'm2', n: 'Morfológico do 2º trimestre com medida do colo', s: 'Morfológico 2º tri · colo', a: 140, b: 174 },
+  { id: 'eco', n: 'Ecocardiograma fetal', s: 'Ecocardiograma fetal', a: 168, b: 202 },
+  { id: 'totg', n: 'TOTG 75 g', s: 'TOTG 75 g', a: 168, b: 202 }
+];
+let EX = DEF.map(e => ({ ...e }));
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+{ const j = store.get('janelas'); if (Array.isArray(j)) EX.forEach(e => { const o = j.find(x => x && x.id === e.id); if (o && Number.isInteger(o.a) && Number.isInteger(o.b) && o.a >= 0 && o.b <= AX && o.a <= o.b) { e.a = o.a; e.b = o.b; } }); }
+const saveWin = () => store.set('janelas', EX.map(({ id, a, b }) => ({ id, a, b })));
+let mode = 'dum';
+let umode = 'crl';
+const gaCrl = c => Math.round(23.53 + 8.052 * Math.sqrt(1.037 * c));
+const gaHc = h => Math.round(7 * (-.0596493 + Math.sqrt(.0596493 * .0596493 - -.0029976 * (1.3369692 - Math.log10(h + 1)))) / -.0014988);
+
+function calc() {
+  const ref = toN($('ref').value) ?? today;
+  const dumIn = toN($('dum').value);
+  const uD = toN($('usgD').value);
+  let gU = null, how = '', uWarn = '';
+  if (umode === 'crl') { const c = num('crl'); if (c != null && c > 0) { gU = gaCrl(c); how = 'CCN ' + br(c) + ' mm'; if (c < 30 || c > 84) uWarn = 'CCN fora da faixa da FMF (30 a 84 mm).'; } }
+  if (umode === 'hc') { const h = num('hc'); if (h != null && h > 0) { gU = gaHc(h); how = 'CC ' + br(h) + ' mm'; if (h < 100 || h > 280) uWarn = 'CC fora da faixa da FMF (100 a 280 mm).'; } }
+  if (umode === 'ig') { const w = $('usgW').value === '' ? null : +$('usgW').value, d = $('usgDd').value === '' ? 0 : +$('usgDd').value; if (w != null && w >= 4 && w <= 42 && d >= 0 && d <= 6) { gU = w * 7 + d; how = 'IG informada'; } }
+  if (gU != null && !isFinite(gU)) gU = null;
+  $('usgOut').textContent = gU != null && mode !== 'dum' ? (how !== 'IG informada' ? how + ' = ' + igs(gU) + ' na data do exame. ' : '') + uWarn : '';
+  const usgOk = uD != null && gU != null;
+  let dum = null, base = '', note = null;
+
+  if (mode === 'dum' && dumIn != null) { dum = dumIn; base = 'DUM de ' + fd(dumIn); }
+  if (mode === 'usg' && usgOk) { dum = uD - gU; base = 'ultrassom de ' + fd(uD) + ' (' + how + ', ' + igs(gU) + ')'; }
+  if (mode === 'both' && dumIn != null && usgOk) {
+    const diff = (uD - dumIn) - gU;
+    dum = uD - gU; base = 'ultrassom de ' + fd(uD) + ' (' + how + ', ' + igs(gU) + ')';
+    note = { ok: Math.abs(diff) <= 7, t: (diff === 0 ? 'DUM e ultrassom coincidem.' : 'Pela DUM a IG seria ' + Math.abs(diff) + ' dia' + (Math.abs(diff) === 1 ? '' : 's') + (diff > 0 ? ' maior' : ' menor') + ' (DPP ' + fd(dumIn + 280) + ').') + ' Datação pelo ultrassom, como na FMF.' };
+  }
+  return { ref, dum, base, note };
+}
+
+function render() {
+  const { ref, dum, base, note } = calc();
+  const out = $('out');
+  if (dum == null) {
+    out.innerHTML = '<p class="empty">' + (mode === 'dum' ? 'Informe a data da última menstruação.' : mode === 'usg' ? 'Informe a data do ultrassom e a CCN, a CC ou a IG naquele exame.' : 'Informe a DUM, a data do ultrassom e a CCN, a CC ou a IG naquele exame.') + '</p>';
+    ruler(null, ref); meas(null); $('exp').hidden = true; return;
+  }
+  const g = ref - dum, dpp = dum + 280;
+  let warn = '';
+  if (g < 0) warn = 'A data escolhida é anterior ao início da gestação.';
+  else if (g > 301) warn = 'IG acima de 43 semanas: confira as datas.';
+  const tri = g < 98 ? '1º trimestre' : g < 196 ? '2º trimestre' : '3º trimestre';
+  const faltam = dpp - ref;
+  out.innerHTML =
+    '<p class="lab">Idade gestacional em ' + (ref === today ? 'hoje, ' : '') + fd(ref) + '</p>' +
+    '<p class="big">' + (g < 0 ? '—' : Math.floor(g / 7) + '<small>sem</small> ' + (g % 7) + '<small>d</small>') + '</p>' +
+    '<p class="lab">' + (g < 0 ? '' : tri + ' · ') + 'base: ' + base + '</p>' +
+    '<div class="kv"><div><span class="lab">Data provável do parto</span><b>' + fd(dpp) + '</b><span class="lab">' + WD[new Date(dpp * DAY).getUTCDay()] + (faltam >= 0 ? ' · faltam ' + faltam + ' dias' : '') + '</span></div>' +
+    '<div><span class="lab">' + (base.startsWith('DUM') ? 'DUM considerada' : 'DUM corrigida') + '</span><b>' + fd(dum) + '</b><span class="lab">37s0d em ' + fd(dum + 259) + '</span></div></div>' +
+    (note ? '<div class="alert' + (note.ok ? ' ok' : '') + '">' + note.t + '</div>' : '') +
+    (warn ? '<div class="alert">' + warn + '</div>' : '') +
+    '';
+  ruler(dum, ref);
+  meas(dum);
+  $('exp').hidden = false;
+}
+
+function ruler(dum, ref) {
+  const g = dum == null ? null : ref - dum;
+  const pos = x => (x / AX * 100).toFixed(2) + '%';
+  const line = g != null && g >= 0 && g <= AX ? '<div class="today" style="left:' + pos(g) + '"></div>' : '';
+  const dd = fds;
+  let h = '<div class="r head"><div class="nm">Gestação</div><div class="dt">' + (dum != null ? 'DPP ' + fd(dum + 280) : '') + '</div><div></div><div>' +
+    '<div class="track big"><div class="tri" style="left:0;width:' + pos(98) + '">1º tri</div><div class="tri" style="left:' + pos(98) + ';width:' + pos(98) + '">2º tri</div><div class="tri" style="left:' + pos(196) + ';right:0">3º tri</div>' + line + '</div>' +
+    '<div class="ticks">' + [0, 8, 16, 24, 32, 40].map(x => '<span style="left:' + pos(x * 7) + '">' + x + '</span>').join('') + '</div></div></div>';
+  h += EX.map(e => {
+    const ig = igs(e.a) + '–' + igs(e.b);
+    let dt = ig, chip = '', tip = e.n + ': ' + ig;
+    if (dum != null) {
+      dt = dd(dum + e.a) + '–' + dd(dum + e.b);
+      tip += ' (' + fd(dum + e.a) + ' a ' + fd(dum + e.b) + ')';
+      if (g > e.b) chip = '<span class="chip past">Passou</span>';
+      else if (g >= e.a) chip = '<span class="chip now">Agora</span>';
+      else chip = '<span class="chip">Em ' + (e.a - g) + ' dias</span>';
+    }
+    return '<div class="r" title="' + tip + '"><div class="nm">' + e.s + '</div><div class="dt">' + dt + '</div><div class="st">' + chip + '</div>' +
+      '<div class="track"><div class="win" style="left:' + pos(e.a) + ';width:' + pos(e.b - e.a + 1) + '"></div>' + line + '</div></div>';
+  }).join('');
+  $('ruler').innerHTML = h;
+}
+
+const num = id => { const v = $(id).value.trim().replace(',', '.'); return v === '' || isNaN(+v) ? null : +v; };
+const br = x => String(x).replace('.', ',');
+function meas(dum) {
+  const tn = num('tn'), colo = num('colo');
+  $('ftn').innerHTML = tn == null ? '' : tn >= 3.5 ? '<div class="flag">Igual ou acima de 3,5 mm (acima do percentil 99)</div>' : '<div class="flag ok">Abaixo de 3,5 mm</div>';
+  $('fcolo').innerHTML = colo == null ? '' : colo <= 25 ? '<div class="flag">Colo curto (25 mm ou menos)</div>' : '<div class="flag ok">Acima de 25 mm</div>';
+  [['d1', 'ig1'], ['d2', 'ig2']].forEach(([d, o]) => { const n = toN($(d).value); $(o).textContent = n != null && dum != null && n >= dum ? 'IG no exame: ' + igs(n - dum) + (n - dum < EX[d === 'd1' ? 0 : 1].a || n - dum > EX[d === 'd1' ? 0 : 1].b ? ' (fora da janela)' : '') : ''; });
+}
+function measText(dum) {
+  const l = [], tn = num('tn'), ip = num('ip'), colo = num('colo');
+  const when = d => { const n = toN($(d).value); return n == null ? '' : ' (' + fd(n) + (dum != null && n >= dum ? ', ' + igs(n - dum) : '') + ')'; };
+  const a = [];
+  if (tn != null) a.push('TN ' + br(tn) + ' mm' + (tn >= 3.5 ? ' [3,5 mm ou mais]' : ''));
+  if (ip != null) a.push('IP médio das artérias uterinas ' + br(ip));
+  if (a.length) l.push('- Morfológico do 1º trimestre' + when('d1') + ': ' + a.join('; '));
+  if (colo != null) l.push('- Morfológico do 2º trimestre' + when('d2') + ': colo ' + br(colo) + ' mm' + (colo <= 25 ? ' [colo curto]' : ''));
+  return l.length ? ['', 'Medidas:', ...l] : [];
+}
+
+function summary(ref, dum, base, note) {
+  const g = ref - dum;
+  const l = ['IG em ' + fd(ref) + ': ' + (g >= 0 ? igs(g) : '—') + ' (base: ' + base + ')', 'DPP: ' + fdw(dum + 280)];
+  if (note) l.push(note.t);
+  l.push('', 'Janelas de exames:');
+  EX.forEach(e => l.push('- ' + e.n + ': ' + fd(dum + e.a) + ' a ' + fd(dum + e.b) + ' (' + igs(e.a) + ' a ' + igs(e.b) + ')'));
+  l.push(...measText(dum));
+  l.push(...assinatura());
+  return l.join('\n');
+}
+
+function copy(t) {
+  const msg = $('copied');
+  const fallback = () => { msg.innerHTML = ''; const ta = document.createElement('textarea'); ta.value = t; ta.readOnly = true; msg.parentNode.after(ta); ta.select(); msg.textContent = 'Selecione e copie o texto abaixo.'; };
+  try { navigator.clipboard.writeText(t).then(() => { msg.textContent = 'Resumo copiado.'; }, fallback); } catch (e) { fallback(); }
+}
+
+function cfg() {
+  $('cfg').innerHTML = EX.map((e, i) =>
+    '<div><label for="ca' + i + '">' + e.n + '</label><div class="row"><input id="ca' + i + '" value="' + Math.floor(e.a / 7) + '+' + e.a % 7 + '" aria-label="Início"><input id="cb' + i + '" value="' + Math.floor(e.b / 7) + '+' + e.b % 7 + '" aria-label="Fim"></div></div>').join('') +
+    '<div style="align-self:end"><button type="button" class="btn" id="reset">Voltar ao padrão</button></div>';
+  const parse = s => { const m = String(s).trim().match(/^(\d{1,2})\s*(?:[+s]\s*(\d))?\s*d?$/i); if (!m) return null; const v = +m[1] * 7 + (m[2] ? +m[2] : 0); return v <= AX && (+m[2] || 0) <= 6 ? v : null; };
+  EX.forEach((e, i) => ['a', 'b'].forEach(k => $('c' + k + i).addEventListener('input', ev => {
+    const v = parse(ev.target.value); ev.target.style.borderColor = v == null ? 'var(--warn)' : '';
+    if (v != null) { e[k] = v; if (e.b < e.a) e.b = e.a; saveWin(); render(); }
+  })));
+  $('reset').addEventListener('click', () => { EX = DEF.map(e => ({ ...e })); store.del('janelas'); cfg(); render(); });
+}
+
+document.querySelectorAll('.seg button[data-m]').forEach(b => b.addEventListener('click', () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('.seg button[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('fDum').hidden = mode === 'usg';
+  $('fUsg').hidden = mode === 'dum';
+  render();
+}));
+['dum', 'usgD', 'crl', 'hc', 'usgW', 'usgDd', 'ref', 'd1', 'tn', 'ip', 'd2', 'colo'].forEach(id => $(id).addEventListener('input', render));
+document.querySelectorAll('#usgM button').forEach(b => b.addEventListener('click', () => {
+  umode = b.dataset.u;
+  document.querySelectorAll('#usgM button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('uCrl').hidden = umode !== 'crl'; $('uHc').hidden = umode !== 'hc'; $('uIg').hidden = umode !== 'ig';
+  render();
+}));
+let modo = null;
+const applyTheme = (t, save) => {
+  modo = t;
+  const r = document.documentElement;
+  r.dataset.modo = t;
+  r.style.setProperty('color-scheme', t, 'important');
+  document.querySelectorAll('#tema .key[data-t]').forEach(x => x.setAttribute('aria-pressed', x.dataset.t === t));
+  if (save) try { localStorage.setItem('tema', t); } catch (e) {}
+};
+document.querySelectorAll('#tema .key[data-t]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.t, true)));
+const guard = new MutationObserver(() => {
+  const r = document.documentElement;
+  if (modo && (r.dataset.modo !== modo || r.style.getPropertyValue('color-scheme') !== modo)) applyTheme(modo, false);
+});
+guard.observe(document.documentElement, { attributes: true, attributeFilter: ['data-modo', 'style', 'class', 'data-theme'] });
+{
+  let t = null;
+  try { t = localStorage.getItem('tema'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = 'dark';
+  applyTheme(t, false);
+}
+const PF = ['pNome', 'pCrm', 'pRqe', 'pEsp', 'pLocal', 'pTel', 'pEnd'];
+let P = Object.assign({ topo: true, assin: true }, store.get('perso') || {});
+const reg = () => [P.pCrm ? 'CRM ' + P.pCrm : '', P.pRqe ? 'RQE ' + P.pRqe : ''].filter(Boolean).join(' · ');
+function assinatura() {
+  if (!P.assin || !P.pNome) return [];
+  return ['', P.pNome, reg(), [P.pEsp, P.pLocal].filter(Boolean).join(' · '), P.pEnd || '', P.pTel || ''].filter((x, i) => i < 2 || x);
+}
+function ident() {
+  const show = P.topo && (P.pNome || P.logo);
+  $('ident').hidden = !show;
+  $('identNome').textContent = P.pNome || '';
+  $('identReg').textContent = [reg(), P.pEsp].filter(Boolean).join(' · ');
+  $('identLocal').textContent = [P.pLocal, P.pTel].filter(Boolean).join(' · ');
+  const img = $('identLogo');
+  if (P.logo && /^data:image\/(png|jpeg|svg\+xml|webp);base64,/.test(P.logo)) { img.src = P.logo; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+}
+const saveP = () => { const ok = store.set('perso', P); $('pMsg').textContent = ok ? '' : 'Este navegador não permitiu salvar; os dados valem só até fechar a página.'; ident(); render(); };
+PF.forEach(id => { $(id).value = typeof P[id] === 'string' ? P[id] : ''; $(id).addEventListener('input', () => { P[id] = $(id).value.trim(); saveP(); }); });
+$('pTopo').checked = P.topo !== false; $('pAssin').checked = P.assin !== false;
+$('pTopo').addEventListener('change', () => { P.topo = $('pTopo').checked; saveP(); });
+$('pAssin').addEventListener('change', () => { P.assin = $('pAssin').checked; saveP(); });
+$('pLogo').addEventListener('change', () => {
+  const f = $('pLogo').files[0]; if (!f) return;
+  if (f.size > 300 * 1024) { $('pLogoMsg').textContent = 'Arquivo maior que 300 KB; reduza a imagem e tente de novo.'; $('pLogo').value = ''; return; }
+  const fr = new FileReader();
+  fr.onload = () => { P.logo = fr.result; $('pLogoMsg').textContent = 'Logotipo carregado.'; saveP(); };
+  fr.readAsDataURL(f);
+});
+$('pTirarLogo').addEventListener('click', () => { delete P.logo; $('pLogo').value = ''; $('pLogoMsg').textContent = 'PNG, JPG, SVG ou WebP, até 300 KB.'; saveP(); });
+$('pApagar').addEventListener('click', () => { P = { topo: true, assin: true }; store.del('perso'); PF.forEach(id => $(id).value = ''); $('pTopo').checked = $('pAssin').checked = true; $('pLogo').value = ''; $('pMsg').textContent = 'Personalização apagada.'; ident(); render(); });
+$('pFechar').addEventListener('click', () => { $('perso').open = false; window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+const goTop = () => window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+$('hFechar').addEventListener('click', () => { $('ajuda').open = false; goTop(); });
+$('help').addEventListener('click', () => { if ($('ajuda').open) { $('hFechar').click(); return; } $('ajuda').open = true; $('ajuda').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+$('gear').addEventListener('click', () => { if ($('perso').open) { $('pFechar').click(); return; } $('perso').open = true; $('perso').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); setTimeout(() => $('pNome').focus({ preventScroll: true }), 400); });
+ident();
+
+const DL = { save: async ({ filename, data }) => { const u = URL.createObjectURL(data); const a = document.createElement('a'); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } };
+const loadLib = (src, ok) => ok() ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = src; sc.crossOrigin = 'anonymous'; sc.onload = () => ok() ? res() : rej(new Error('lib')); sc.onerror = () => rej(new Error('lib')); document.head.appendChild(sc); });
+const CRED = 'Calculadora obstétrica · desenvolvida por Dr. Cláudio Sityá · CRM-RS 15924 · RQE 7176';
+function rep() {
+  const { ref, dum, base, note } = calc(); if (dum == null) return null;
+  const g = ref - dum;
+  return {
+    pac: $('pac').value.trim(),
+    linhas: [['Data de referência', fd(ref)], ['Idade gestacional', g >= 0 ? igs(g) : '—'], ['Data provável do parto', fdw(dum + 280)], ['Base do cálculo', base]],
+    nota: note ? note.t : '',
+    jan: EX.map(e => [e.n, fd(dum + e.a) + ' a ' + fd(dum + e.b), igs(e.a) + ' a ' + igs(e.b)]),
+    med: measText(dum).slice(2).map(x => x.replace(/^- /, '')),
+    sig: assinatura().filter(Boolean)
+  };
+}
+const fname = ext => 'datacao-gestacional-' + toISO(today) + '.' + ext;
+
+async function makeDocx(r) {
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip);
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const run = (t, o = {}) => '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>' + (o.b ? '<w:b/>' : '') + (o.c ? '<w:color w:val="' + o.c + '"/>' : '') + '<w:sz w:val="' + (o.sz || 22) + '"/></w:rPr><w:t xml:space="preserve">' + esc(t) + '</w:t></w:r>';
+  const par = (runs, o = {}) => '<w:p><w:pPr><w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after ?? 80) + '"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + runs + '</w:p>';
+  const cell = (t, w, b, fill) => '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + fill + '"/>' : '') + '</w:tcPr>' + par(run(t, { b, sz: 20 }), { after: 0 }) + '</w:tc>';
+  const tbl = (rows, ws, head) => '<w:tbl><w:tblPr><w:tblW w:w="' + ws.reduce((a, b) => a + b, 0) + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(k => '<w:' + k + ' w:val="single" w:sz="4" w:space="0" w:color="BFC9C4"/>').join('') + '</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + ws.map(w => '<w:gridCol w:w="' + w + '"/>').join('') + '</w:tblGrid>' + rows.map((row, i) => '<w:tr>' + row.map((t, j) => cell(t, ws[j], (head && i === 0) || (!head && j === 0), head && i === 0 ? 'E3EFE9' : null)).join('') + '</w:tr>').join('') + '</w:tbl>';
+  let b = '';
+  if (r.sig.length) { b += par(run(r.sig[0], { b: true, sz: 24 }), { after: 20 }); r.sig.slice(1).forEach(l => b += par(run(l, { sz: 18, c: '5B6A63' }), { after: 0 })); b += par('', { after: 120 }); }
+  b += par(run('Datação gestacional e janelas de exames', { b: true, sz: 32 }), { after: 40 });
+  b += par(run('Emitido em ' + fd(today), { sz: 18, c: '5B6A63' }), { after: 200 });
+  if (r.pac) b += par(run('Paciente: ', { b: true }) + run(r.pac), { after: 160 });
+  b += tbl(r.linhas, [3000, 6638], false);
+  if (r.nota) b += par(run(r.nota, { sz: 20 }), { before: 120 });
+  b += par(run('Janelas dos exames', { b: true, sz: 26 }), { before: 280, after: 100 });
+  b += tbl([['Exame', 'Datas', 'Idade gestacional'], ...r.jan], [4438, 2900, 2300], true);
+  if (r.med.length) { b += par(run('Medidas', { b: true, sz: 26 }), { before: 280, after: 100 }); r.med.forEach(l => b += par(run(l))); }
+  if (r.sig.length) { b += par(run('_____________________________', { c: '5B6A63' }), { before: 600, after: 0 }); b += par(run(r.sig[0], { b: true })); if (r.sig[1]) b += par(run(r.sig[1], { sz: 20 })); }
+  b += par(run(CRED, { sz: 16, c: '8A968F' }), { before: 480, jc: 'center' });
+  const doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml', doc);
+  return z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+async function makePdf(r) {
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf && window.jspdf.jsPDF);
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' });
+  const L = 20, W = 170, INK = [21, 32, 27], MUT = [91, 106, 99];
+  let y = 22;
+  const brk = h => { if (y + h > 278) { doc.addPage(); y = 22; } };
+  const txt = (t, o = {}) => { const sz = o.sz || 11; doc.setFont('helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(sz); doc.setTextColor(...(o.c || INK)); const ls = doc.splitTextToSize(String(t), o.w || W); const lh = sz * 0.42; ls.forEach(l => { brk(lh); doc.text(l, o.x || L, y); y += lh; }); y += o.after ?? 1.5; };
+  const row = (cols, ws, o = {}) => { doc.setFontSize(10); doc.setFont('helvetica', o.b ? 'bold' : 'normal'); const parts = cols.map((c, i) => doc.splitTextToSize(String(c), ws[i] - 4)); const h = Math.max(...parts.map(p => p.length)) * 4.3 + 3.4; brk(h); if (o.fill) { doc.setFillColor(227, 239, 233); doc.rect(L, y, W, h, 'F'); } let x = L; parts.forEach((p, i) => { doc.setFont('helvetica', (o.b || (o.firstBold && i === 0)) ? 'bold' : 'normal'); doc.setTextColor(...INK); doc.text(p, x + 2, y + 5); x += ws[i]; }); y += h; doc.setDrawColor(191, 201, 196); doc.setLineWidth(0.2); doc.line(L, y, L + W, y); };
+  if (r.sig.length) { txt(r.sig[0], { b: true, sz: 12, after: 0.5 }); r.sig.slice(1).forEach(l => txt(l, { sz: 9, c: MUT, after: 0 })); y += 6; }
+  txt('Datação gestacional e janelas de exames', { b: true, sz: 17, after: 1 });
+  txt('Emitido em ' + fd(today), { sz: 9, c: MUT, after: 6 });
+  if (r.pac) txt('Paciente: ' + r.pac, { b: true, after: 4 });
+  doc.setDrawColor(191, 201, 196); doc.line(L, y, L + W, y);
+  r.linhas.forEach(l => row(l, [55, 115], { firstBold: true }));
+  if (r.nota) { y += 6; txt(r.nota, { sz: 10 }); }
+  y += 6; txt('Janelas dos exames', { b: true, sz: 13, after: 2 });
+  row(['Exame', 'Datas', 'Idade gestacional'], [80, 50, 40], { b: true, fill: true });
+  r.jan.forEach(j => row(j, [80, 50, 40]));
+  if (r.med.length) { y += 6; txt('Medidas', { b: true, sz: 13, after: 2 }); r.med.forEach(l => txt(l, { sz: 10.5 })); }
+  if (r.sig.length) { brk(28); y += 18; doc.setDrawColor(...MUT); doc.line(L, y, L + 70, y); y += 5; txt(r.sig[0], { b: true, sz: 10.5, after: 0.5 }); if (r.sig[1]) txt(r.sig[1], { sz: 9.5 }); }
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(138, 150, 143); doc.text(CRED, 105, 289, { align: 'center' }); }
+  return doc.output('blob');
+}
+
+function texto(r) {
+  const l = ['DATAÇÃO GESTACIONAL (' + fd(today) + ')'];
+  if (r.pac) l.push('Paciente: ' + r.pac);
+  l.push('IG: ' + r.linhas[1][1] + ' em ' + r.linhas[0][1], 'DPP: ' + r.linhas[2][1], 'Base: ' + r.linhas[3][1]);
+  if (r.nota) l.push(r.nota);
+  l.push('', 'JANELAS DOS EXAMES');
+  r.jan.forEach(j => l.push('- ' + j[0] + ': ' + j[1] + ' (' + j[2] + ')'));
+  if (r.med.length) { l.push('', 'MEDIDAS'); r.med.forEach(m => l.push('- ' + m)); }
+  if (r.sig.length) l.push('', ...r.sig.slice(0, 2));
+  return l.join('\n');
+}
+let xDirty = false;
+function syncTxt() { if (xDirty) return; const r = rep(); $('xTxt').value = r ? texto(r) : ''; }
+$('xTxt').addEventListener('input', () => { xDirty = true; $('xReset').hidden = false; });
+$('xReset').addEventListener('click', () => { xDirty = false; $('xReset').hidden = true; syncTxt(); });
+['input', 'change', 'click'].forEach(ev => document.addEventListener(ev, e => { if (e.target && e.target.id !== 'xTxt') setTimeout(syncTxt, 0); }, true));
+$('xCopy').addEventListener('click', () => {
+  syncTxt();
+  const t = $('xTxt').value, msg = $('xMsg');
+  if (!t) { msg.textContent = 'Preencha a DUM ou o ultrassom antes de copiar.'; return; }
+  const fallback = () => { $('xVer').open = true; $('xTxt').focus(); $('xTxt').select(); msg.textContent = 'O navegador bloqueou a cópia automática: o texto está selecionado abaixo, use Ctrl+C (ou Cmd+C).'; };
+  try { navigator.clipboard.writeText(t).then(() => { msg.textContent = 'Copiado. Cole no prontuário com Ctrl+V (ou Cmd+V).'; }, fallback); } catch (e) { fallback(); }
+});
+
+async function exportar(kind, btn) {
+  const msg = $('xMsg'), r = rep();
+  if (!r) { msg.textContent = 'Preencha a DUM ou o ultrassom antes de exportar.'; return; }
+  btn.disabled = true; msg.textContent = 'Gerando o arquivo…';
+  try {
+    const data = kind === 'docx' ? await makeDocx(r) : await makePdf(r);
+    await DL.save({ filename: fname(kind), data });
+    msg.textContent = 'Arquivo salvo na pasta de downloads.';
+  } catch (e) {
+    msg.textContent = e && e.message === 'lib' ? 'Não consegui carregar o gerador de arquivos; verifique a internet e tente de novo.' : 'Não foi possível exportar agora.';
+  } finally { btn.disabled = false; }
+}
+$('xDocx').addEventListener('click', e => exportar('docx', e.currentTarget));
+$('xPdf').addEventListener('click', e => exportar('pdf', e.currentTarget));
+$('hoje').addEventListener('click', () => { $('ref').value = toISO(today); render(); });
+$('limpar').addEventListener('click', () => { ['pac', 'dum', 'usgD', 'crl', 'hc', 'usgW', 'usgDd', 'd1', 'tn', 'ip', 'd2', 'colo'].forEach(id => $(id).value = ''); $('ref').value = toISO(today); render(); });
+
+$('ref').value = toISO(today);
+cfg();
+render();
+}
+</script>
+</body>
+</html>
