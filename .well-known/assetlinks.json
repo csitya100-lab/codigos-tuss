@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.csitya.codigostuss",
+      "sha256_cert_fingerprints": [
+        "A1:6B:F8:E1:B8:91:40:B0:7E:E1:BA:72:45:72:C1:72:AF:E5:3E:3C:53:70:44:A9:F0:A2:CD:6D:F5:4B:E7:FB",
+        "6B:4B:6B:6F:B0:2B:4B:48:5D:E5:69:E2:60:96:4C:E7:1B:FA:AC:72:02:D5:2B:13:08:CC:F5:FC:76:8E:0F:4A"
+      ]
+    }
+  }
+]
